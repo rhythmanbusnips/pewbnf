@@ -1,0 +1,620 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>cinder settings</title>
+<link rel="icon" href="data:image/svg+xml,<!--logo-url-->">
+<style>
+  :root {
+    --bg: #1e1f22; --panel: #2b2d31; --panel-2: #313338; --line: #3f4147;
+    --text: #f2f3f5; --muted: #b5bac1; --faint: #80848e;
+    --ember: #f26b3a; --ember-2: #ff9a5c; --ok: #23a55a; --danger: #f23f43;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 "gg sans", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .logo { width: 44px; height: 44px; flex: none; }
+  .logo svg { width: 100%; height: 100%; display: block; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .pill { margin-left: auto; font-size: 12px; padding: 4px 10px; border-radius: 99px; background: #23a55a22; color: #57f287; border: 1px solid #23a55a55; }
+  .pill.off { background: #f23f4322; color: #ff8a8d; border-color: #f23f4355; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--faint); margin: 28px 0 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row .what { flex: 1; min-width: 0; }
+  .title { font-weight: 600; }
+  .desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .opts { display: none; padding: 4px 16px 14px 16px; background: var(--panel-2); border-top: 1px solid var(--line); }
+  .card.on .opts { display: block; }
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 14px; }
+  .opt + .opt { border-top: 1px dashed #ffffff10; }
+  .opt label { color: var(--muted); }
+  /* switch */
+  .switch { position: relative; width: 42px; height: 24px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; border-radius: 99px; background: #4e5058; transition: .15s; cursor: pointer; }
+  .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .15s; }
+  .switch input:checked + .slider { background: var(--ember); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--ember-2); outline-offset: 2px; }
+  select, input[type=number] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 14px; }
+  input[type=number] { width: 90px; text-align: right; }
+  input[type=checkbox].box { width: 18px; height: 18px; accent-color: var(--ember); }
+  button { font: inherit; font-size: 14px; border-radius: 6px; padding: 8px 14px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.danger { color: #ff8a8d; border-color: #f23f4366; }
+  button.danger:hover { background: #f23f4322; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; }
+  .stats { color: var(--muted); font-size: 13px; padding: 0 16px 14px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; transition: .2s;
+           background: #111214; border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; font-size: 14px; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .toast.err { border-color: var(--danger); color: #ff8a8d; }
+  footer { margin-top: 32px; color: var(--faint); font-size: 12px; text-align: center; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  input[type=search] { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; margin-bottom: 4px; }
+  input[type=text], textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 14px; }
+  input[type=text] { width: 260px; }
+  textarea { width: 100%; min-height: 90px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .opt.wide { flex-direction: column; align-items: stretch; }
+  .warn { color: #f0b232; font-size: 12px; margin-top: 4px; }
+  .hist-item { padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+  .hist-meta { color: var(--faint); font-size: 12px; margin-bottom: 3px; }
+  .hist-meta b { color: var(--muted); }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 99px; margin-left: 6px; }
+  .badge.del { background: #f23f4322; color: #ff8a8d; }
+  .badge.ed { background: #ffffff14; color: var(--muted); }
+  .hist-text { white-space: pre-wrap; word-break: break-word; }
+  .hist-text.del { color: #ff8a8d; }
+  .hist-old { color: var(--faint); font-size: 13px; white-space: pre-wrap; margin-top: 2px; }
+  .hist-empty { color: var(--faint); font-size: 13px; padding: 10px 16px; }
+  .rem-item { display: flex; align-items: center; gap: 12px; }
+  .rem-item .what { flex: 1; min-width: 0; }
+  .error-box { display: none; background: #f23f4318; border: 1px solid #f23f4355; color: #ffb3b5; padding: 14px 16px; border-radius: 10px; }
+  .card.safe { border-color: #f0b23277; background: #f0b23214; }
+  details > summary { cursor: pointer; padding: 12px 16px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  pre.log { margin: 0; padding: 10px 16px 14px; max-height: 320px; overflow: auto; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+  a { color: var(--ember-2); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true"><!--logo--></div>
+    <div>
+      <h1>cinder</h1>
+      <div class="sub" id="sub">Mods for Discord Phoenix</div>
+    </div>
+    <span class="pill" id="status">Connecting…</span>
+  </header>
+
+  <div class="error-box" id="error">
+    This page could not reach cinder. Open it again from the cinder icon (<b>Settings…</b>), or with <code>!cinder settings</code> in Discord.
+  </div>
+
+  <div id="app" hidden>
+    <div class="card safe" id="safe" hidden>
+      <div class="row">
+        <div class="what"><div class="title">⏸️ Mods paused (safe mode)</div>
+          <div class="desc" id="safe-desc"></div></div>
+        <button id="safe-resume">Turn the mods back on</button>
+      </div>
+    </div>
+    <input type="search" id="search" placeholder="Search mods…" autocomplete="off">
+    <div id="mods"></div>
+
+    <h2>Discord</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><div class="title">Always open Discord through cinder</div>
+          <div class="desc">If Discord is started another way (link, update…), cinder restarts it through itself.</div></div>
+        <label class="switch"><input type="checkbox" data-path="general.auto_attach"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="what"><div class="title" id="autostart-title">Start cinder when I log in</div>
+          <div class="desc">cinder waits in the background and opens Discord through itself.</div></div>
+        <label class="switch"><input type="checkbox" id="autostart"><span class="slider"></span></label>
+      </div>
+      <div class="row" style="flex-direction: column; align-items: stretch;">
+        <div class="what"><div class="title">Discord versions</div>
+          <div class="desc">cinder works with every Discord version that uses Phoenix: Discord, PTB and Canary. Each one gets its own cinder icon near the clock.</div></div>
+        <div id="versions"></div>
+      </div>
+      <div class="row">
+        <div class="what"><div class="title">Message after an update</div>
+          <div class="desc">After installing or updating cinder, a short message from cinder in the first chat you open: what's new and how to open the panel. Only you see it.</div></div>
+        <label class="switch"><input type="checkbox" data-path="general.welcome_messages"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="what"><div class="title">Rich panels</div>
+          <div class="desc">cinder's messages in Discord (<code>/cinder menu</code>, reminders…) use Discord's newer layout: a box with a section for each mod and its button beside it. Turn off for plain text and rows of buttons.</div></div>
+        <label class="switch"><input type="checkbox" data-path="general.rich_panels"><span class="slider"></span></label>
+      </div>
+      <div class="row" style="flex-direction: column; align-items: stretch;">
+        <div class="what"><div class="title">Mods turned off in some servers or chats only</div>
+          <div class="desc">Easier from Discord: <code>/cinder menu</code> → <b>Turn mods off here only</b>. Or one line each here: <code>server or chat id: mod, mod</code>, then <code># name</code> as a reminder. Mods that work this way: <span id="scopable"></span>.</div></div>
+        <textarea id="per-server" spellcheck="false" placeholder="123456789012345678: logger, keywords  # My server"></textarea>
+      </div>
+      <div class="row" id="pause-row">
+        <div class="what"><div class="title">Pause all mods</div>
+          <div class="desc">Discord keeps working through cinder, without any change. Handy to check whether a problem comes from cinder.</div></div>
+        <button id="pause">Pause</button>
+      </div>
+    </div>
+
+    <h2>Updates</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><div class="title" id="upd-title">cinder</div>
+          <div class="desc" id="upd-desc"></div></div>
+        <button id="upd-action">Check now</button>
+      </div>
+      <div class="row">
+        <div class="what"><div class="title">Look for new versions</div>
+          <div class="desc">cinder asks GitHub for its latest release when it starts, then every 6 hours, and tells you when one is out.</div></div>
+        <label class="switch"><input type="checkbox" data-path="updates.check"><span class="slider"></span></label>
+      </div>
+      <div class="row" id="upd-auto-row">
+        <div class="what"><div class="title">Install updates automatically</div>
+          <div class="desc">New versions are downloaded and checked in the background, then installed when Discord is closed or when your computer starts. Discord stays open and reconnects by itself.</div></div>
+        <label class="switch"><input type="checkbox" data-path="updates.auto_install"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="what"><div class="title">Get beta versions</div>
+          <div class="desc">Try new versions before everyone. They may have more bugs: safe mode and going back are there if needed.</div></div>
+        <label class="switch"><input type="checkbox" data-path="updates.beta"><span class="slider"></span></label>
+      </div>
+      <div class="row" id="upd-back-row" hidden>
+        <div class="what"><div class="title" id="upd-back-title">Go back to the earlier version</div>
+          <div class="desc">If this version causes problems. Automatic updates are turned off, so that the earlier version stays.</div></div>
+        <button id="upd-back">Go back</button>
+      </div>
+    </div>
+
+    <h2>History</h2>
+    <div class="card">
+      <div class="stats" id="stats" style="padding-top:14px"></div>
+      <div class="actions">
+        <button class="danger" id="forget">Forget all deleted &amp; edited messages</button>
+        <button id="restart">Restart Discord with cinder</button>
+      </div>
+      <div class="row"><input type="search" id="hist-q" placeholder="Search the deleted and edited messages kept by cinder…" autocomplete="off"></div>
+      <div class="actions" style="padding-top: 0;">
+        <select id="hist-kind" aria-label="Which messages"><option value="all">Deleted and edited</option><option value="deleted">Deleted only</option><option value="edited">Edited only</option></select>
+        <select id="hist-format" aria-label="Export format"><option value="html">Readable page (HTML)</option><option value="csv">Spreadsheet (CSV)</option><option value="json">Data (JSON)</option></select>
+        <button id="hist-export">Export these messages…</button>
+      </div>
+      <div id="hist"></div>
+      <div class="actions"><button id="hist-more" hidden>Load more</button></div>
+    </div>
+
+    <h2>Reminders</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><div class="title">Your reminders</div>
+          <div class="desc">Right-click a message in Discord → Apps → cinder → <b>Remind me</b>. At the chosen time, a notification and a message only you see bring it back.</div></div>
+      </div>
+      <div id="rem-list"></div>
+    </div>
+
+    <h2>Backup</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><div class="title">Your settings</div>
+          <div class="desc">Save every setting to a file, to keep it or to use it on another computer. The file also holds your local nicknames, tags and keywords.</div></div>
+        <button id="export">Export…</button>
+        <button id="import">Import…</button>
+        <input type="file" id="import-file" accept=".toml,text/plain" hidden>
+      </div>
+    </div>
+
+    <h2>Health</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><div class="title">What the mods did</div>
+          <div class="desc" id="health-sum">When each mod that is on last did something. A mod that acts almost every day and stopped is flagged ⚠️: Discord may have changed.</div></div>
+        <button id="health-refresh">Refresh</button>
+      </div>
+      <div id="health-list"></div>
+    </div>
+
+    <h2>Problems</h2>
+    <div class="card">
+      <div class="row">
+        <div class="what"><div class="title">Something is not working?</div>
+          <div class="desc">Copy a report and paste it in a <a href="https://github.com/serdeza01/cinder/issues/new" target="_blank" rel="noopener noreferrer">GitHub issue</a>. It has cinder's version, which mods are on and the recent log: never your messages or your token.</div></div>
+        <button id="copy-report">Copy a report</button>
+      </div>
+      <details id="log-box"><summary>Recent log</summary><pre class="log" id="log"></pre></details>
+      <div class="actions"><button id="open-folder">Open cinder's folder</button></div>
+    </div>
+
+    <footer>Changes are saved and applied right away. ·
+      <span id="version"></span> · Free software under the Apache License 2.0, created by serdeza.</footer>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// The token comes in the address opened by cinder; keep it for this tab only.
+const params = new URLSearchParams(location.search);
+if (params.get("t")) { sessionStorage.setItem("cinder-token", params.get("t")); history.replaceState(null, "", location.pathname); }
+const TOKEN = sessionStorage.getItem("cinder-token") || "";
+
+
+let state = null;
+const $ = (id) => document.getElementById(id);
+const get = (obj, path) => path.split(".").reduce((o, k) => o[k], obj);
+const set = (obj, path, v) => { const keys = path.split("."); const last = keys.pop(); keys.reduce((o, k) => o[k], obj)[last] = v; };
+
+function toast(text, error) {
+  const t = $("toast"); t.textContent = text; t.className = "toast show" + (error ? " err" : "");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.className = "toast", 1800);
+}
+
+async function api(method, path, body) {
+  const res = await fetch("/__cinder/api/" + path, {
+    method, headers: { "x-cinder-token": TOKEN, "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+function el(tag, attrs, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const c of children) e.append(c);
+  return e;
+}
+
+function switchFor(checked, onchange) {
+  const input = el("input", { type: "checkbox", onchange: (ev) => onchange(ev.target.checked) });
+  input.checked = checked;
+  return el("label", { class: "switch" }, input, el("span", { class: "slider" }));
+}
+
+function optionRow(o) {
+  const value = get(state.settings, o.path);
+  const id = "opt-" + o.path.replace(/\./g, "-");
+  let control, wide = false;
+  if (o.kind === "bool") {
+    control = el("input", { type: "checkbox", class: "box", onchange: (e) => save(o.path, e.target.checked) });
+    control.checked = value;
+  } else if (o.kind === "select") {
+    control = el("select", { onchange: (e) => save(o.path, e.target.value) },
+      ...o.choices.map(([v, l]) => { const opt = el("option", { value: v }, l); opt.selected = v === value; return opt; }));
+  } else if (o.kind === "number") {
+    control = el("input", { type: "number", min: o.min, max: o.max, value: value,
+      onchange: (e) => { const n = Math.min(o.max, Math.max(o.min, parseInt(e.target.value, 10) || o.min)); e.target.value = n; save(o.path, n); } });
+  } else if (o.kind === "text") {
+    control = el("input", { type: "text", placeholder: o.placeholder || "", onchange: (e) => save(o.path, e.target.value) });
+    control.value = value ?? "";
+  } else {
+    wide = true;
+    control = el("textarea", { placeholder: o.placeholder || "", spellcheck: "false",
+      onchange: (e) => save(o.path, e.target.value.split("\n").map((l) => l.trim()).filter(Boolean)) });
+    control.value = (value || []).join("\n");
+  }
+  control.id = id;
+  return el("div", { class: "opt" + (wide ? " wide" : "") }, el("label", { for: id }, o.label), control);
+}
+
+function render() {
+  const s = state;
+  $("sub").textContent = `${s.discord} (Phoenix) · cinder ${s.version}`;
+  $("version").textContent = "cinder " + s.version;
+  $("status").textContent = "Running"; $("status").className = "pill";
+  $("autostart").checked = s.autostart;
+  $("autostart-title").textContent = s.os === "windows" ? "Start cinder with Windows" : "Start cinder when I log in";
+  $("stats").textContent = `${s.stats.deleted} deleted and ${s.stats.edited} edited message(s) kept. ` +
+    "To forget one message, reply 🗑️ to it (or react 🗑️) in Discord.";
+  const mods = $("mods"); mods.replaceChildren();
+  const query = $("search").value.trim().toLowerCase();
+  for (const c of s.categories) {
+    const list = s.mods.filter((m) => m.category === c.id &&
+      (!query || (m.name + " " + m.label + " " + m.description + " " + m.id).toLowerCase().includes(query)));
+    if (!list.length) continue;
+    mods.append(el("h2", {}, c.emoji + " " + c.label));
+    for (const m of list) {
+      const what = el("div", { class: "what" }, el("div", { class: "title" }, m.name),
+        el("div", { class: "desc" }, m.description));
+      if (m.warning) what.append(el("div", { class: "warn" }, "⚠️ " + m.warning));
+      const card = el("div", { class: "card" + (m.on ? " on" : "") },
+        el("div", { class: "row" }, what, switchFor(m.on, (on) => saveMod(m.id, on))));
+      if (m.options.length) card.append(el("div", { class: "opts" }, ...m.options.map(optionRow)));
+      mods.append(card);
+    }
+  }
+  for (const input of document.querySelectorAll("[data-path]")) input.checked = get(s.settings, input.dataset.path);
+  renderUpdate(s.update, s.version, s.os);
+  renderSafe(s.safe_mode);
+  if (document.activeElement !== $("per-server")) $("per-server").value = (s.settings.per_server.off || []).join("\n");
+  $("scopable").textContent = (s.scopable || []).join(", ");
+}
+
+// What the Updates card says, and what its button does.
+function renderUpdate(u, current, os) {
+  const latest = u.latest || "";
+  const busy = { checking: "Checking for updates…", downloading: `Downloading cinder ${latest}…`, installing: `Installing cinder ${latest}… cinder restarts in a few seconds.` }[u.phase];
+  let title, desc, action = null;
+  if (busy) { title = busy; desc = ""; }
+  else if (u.available && u.phase === "ready") { title = `cinder ${latest} is ready`; desc = `You have ${current}. It installs itself when Discord is closed or when your computer starts.`; action = ["Install now", "install"]; }
+  else if (u.available && u.can_install) { title = `cinder ${latest} is out`; desc = `You have ${current}.`; action = ["Install now", "install"]; }
+  else if (u.available) { title = `cinder ${latest} is out`; desc = `You have ${current}. Download it from GitHub.`; action = ["Download…", "page"]; }
+  else if (u.checked_at) { title = `cinder ${current} is up to date`; desc = "Last checked " + new Date(u.checked_at * 1000).toLocaleString() + "."; action = ["Check now", "check"]; }
+  else { title = `cinder ${current}`; desc = "Not checked yet."; action = ["Check now", "check"]; }
+  if (u.error) desc = (desc ? desc + " " : "") + "Last problem: " + u.error;
+  $("upd-title").textContent = title;
+  $("upd-desc").replaceChildren(desc, " ", el("a", { href: u.page, target: "_blank", rel: "noopener noreferrer" }, "What's new"));
+  const button = $("upd-action");
+  button.hidden = !action;
+  if (action) { button.textContent = action[0]; button.dataset.action = action[1]; }
+  $("upd-auto-row").hidden = os !== "windows";
+  $("upd-back-row").hidden = !(u.can_install && u.previous && !busy);
+  if (u.previous) $("upd-back-title").textContent = `Go back to cinder ${u.previous}`;
+  clearTimeout(renderUpdate.timer);
+  if (busy) renderUpdate.timer = setTimeout(load, 1500);
+}
+
+
+// Safe mode: every mod paused, Discord relayed unchanged.
+function renderSafe(safe) {
+  $("safe").hidden = !safe;
+  $("pause-row").hidden = !!safe;
+  if (!safe) return;
+  const since = new Date(safe.since * 1000).toLocaleString();
+  $("safe-desc").textContent = safe.manual
+    ? `You paused the mods on ${since}. Discord works without cinder's changes.`
+    : `${safe.reason} cinder paused its mods on ${since}, so that Discord keeps working. Turn them back on to try again, or wait for the next version of cinder.`;
+  $("status").textContent = "Mods paused"; $("status").className = "pill off";
+}
+
+// After a restart of cinder (update, going back): waits for the other version to answer.
+async function waitForVersionChange(from) {
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 1500));
+    try { const next = await api("GET", "settings"); if (next.version !== from) { state = next; render(); toast(`Now running cinder ${next.version} ✓`); return; } } catch (_) {}
+  }
+  load();
+}
+
+async function put(settings) {
+  try { state = await api("PUT", "settings", settings); render(); toast("Saved ✓"); }
+  catch (e) { toast("Not saved: " + e.message, true); await load(); }
+}
+function save(path, value) { const next = structuredClone(state.settings); set(next, path, value); put(next); }
+async function saveMod(id, on) {
+  try { state = await api("PUT", "mod", { id, on }); render(); toast("Saved ✓"); }
+  catch (e) { toast("Not saved: " + e.message, true); await load(); }
+}
+$("search").addEventListener("input", () => { if (state) render(); });
+
+async function load() {
+  try { state = await api("GET", "settings"); render(); $("app").hidden = false; $("error").style.display = "none"; }
+  catch (e) { $("app").hidden = true; $("error").style.display = "block"; $("status").textContent = "Not connected"; $("status").className = "pill off"; }
+}
+
+document.querySelectorAll("[data-path]").forEach((input) => input.addEventListener("change", (e) => save(input.dataset.path, e.target.checked)));
+$("autostart").addEventListener("change", async (e) => {
+  try { state = await api("PUT", "autostart", { on: e.target.checked }); render(); toast("Saved ✓"); }
+  catch (err) { toast("Not saved: " + err.message, true); load(); }
+});
+$("forget").addEventListener("click", async () => {
+  if (!confirm("Forget every deleted and edited message kept by cinder?\n\nDeleted messages disappear from Discord, edited ones only show their current version.")) return;
+  try { const r = await api("POST", "forget-all"); toast(`${r.forgotten} message(s) forgotten`); load(); }
+  catch (e) { toast("Failed: " + e.message, true); }
+});
+$("upd-action").addEventListener("click", async (e) => {
+  const action = e.target.dataset.action;
+  if (action === "page") { window.open(state.update.page, "_blank", "noopener"); return; }
+  if (action === "check") {
+    e.target.disabled = true;
+    try { state = await api("POST", "update/check"); render(); } catch (err) { toast("Failed: " + err.message, true); }
+    e.target.disabled = false;
+    return;
+  }
+  if (action === "install") {
+    const from = state.version;
+    try { state = await api("POST", "update/install"); render(); toast("Installing… cinder restarts in a few seconds"); }
+    catch (err) { toast("Failed: " + err.message, true); return; }
+    // cinder restarts: wait for the new version to answer.
+    await waitForVersionChange(from);
+  }
+});
+$("per-server").addEventListener("change", (e) => save("per_server.off", e.target.value.split("\n").map((l) => l.trim()).filter(Boolean)));
+$("pause").addEventListener("click", async () => {
+  if (!confirm("Pause every mod?\n\nDiscord keeps working through cinder, without any change, until you turn the mods back on.")) return;
+  try { state = await api("POST", "safe-mode", { on: true }); render(); toast("Mods paused"); } catch (e) { toast("Failed: " + e.message, true); }
+});
+$("safe-resume").addEventListener("click", async () => {
+  try { state = await api("POST", "safe-mode", { on: false }); render(); toast("Mods are back on ✓"); } catch (e) { toast("Failed: " + e.message, true); return; }
+  if (confirm("The mods are back on.\n\nRestart Discord now, so that every mod works again?")) {
+    try { await api("POST", "restart-discord"); toast("Restarting Discord…"); } catch (e) { toast("Failed: " + e.message, true); }
+  }
+});
+$("upd-back").addEventListener("click", async () => {
+  const previous = state.update.previous;
+  if (!confirm(`Go back to cinder ${previous}?\n\nAutomatic updates will be turned off, so that cinder ${previous} stays. Discord stays open and reconnects by itself.`)) return;
+  const from = state.version;
+  try { state = await api("POST", "update/rollback"); render(); toast(`Going back to cinder ${previous}…`); } catch (e) { toast("Failed: " + e.message, true); return; }
+  await waitForVersionChange(from);
+});
+$("export").addEventListener("click", async () => {
+  try {
+    const res = await fetch("/__cinder/api/export", { headers: { "x-cinder-token": TOKEN } });
+    if (!res.ok) throw new Error(await res.text());
+    const url = URL.createObjectURL(new Blob([await res.text()], { type: "application/toml" }));
+    const link = el("a", { href: url, download: "cinder-settings.toml" });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) { toast("Failed: " + e.message, true); }
+});
+$("import").addEventListener("click", () => $("import-file").click());
+$("import-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file || !confirm(`Replace your settings with the ones in ${file.name}?`)) return;
+  try {
+    const res = await fetch("/__cinder/api/import", { method: "POST", headers: { "x-cinder-token": TOKEN, "content-type": "text/plain" }, body: await file.text() });
+    if (!res.ok) throw new Error(await res.text());
+    state = await res.json(); render(); toast("Settings imported ✓");
+  } catch (err) { toast("Not imported: " + err.message, true); }
+});
+// Reminders set from Discord, to see or cancel.
+function renderReminders(list) {
+  const rows = list.map(r => {
+    const cancel = el("button", {}, "Cancel");
+    cancel.addEventListener("click", async () => {
+      try { renderReminders((await api("POST", "reminders/cancel", { id: r.id })).reminders); toast("Reminder cancelled"); }
+      catch (e) { toast("Failed: " + e.message, true); }
+    });
+    const meta = el("div", { class: "hist-meta" }, new Date(r.due * 1000).toLocaleString() + " · ", el("b", {}, r.author || "Someone"), " ",
+      el("a", { href: r.link, target: "_blank", rel: "noopener noreferrer" }, "open"));
+    return el("div", { class: "hist-item rem-item" }, el("div", { class: "what" }, meta, el("div", { class: "hist-text" }, r.snippet || "(a message)")), cancel);
+  });
+  $("rem-list").replaceChildren(...(rows.length ? rows : [el("div", { class: "hist-empty" }, "No reminder.")]));
+}
+// Discord versions cinder is used with (Discord, PTB, Canary).
+function renderVersions(list) {
+  const rows = list.map(v => {
+    const status = v.app === "phoenix" ? (v.installed ? "cinder is on" : "uses Phoenix, without cinder")
+      : v.app === "old" ? "uses the old Discord app: cinder only works with Phoenix (App Settings → Phoenix in that Discord)"
+      : "not installed";
+    let action = "";
+    if (v.here) action = el("span", { class: "hist-meta" }, "this page");
+    else if (v.installed) action = el("button", { onclick: () => setVersion(v, false) }, "Stop using cinder");
+    else if (v.app === "phoenix") action = el("button", { onclick: () => setVersion(v, true) }, "Use cinder");
+    return el("div", { class: "hist-item rem-item" }, el("div", { class: "what" }, el("div", { class: "hist-meta" }, el("b", {}, v.label), " · " + status)), action);
+  });
+  $("versions").replaceChildren(...rows);
+}
+async function loadVersions() {
+  try { renderVersions(await api("GET", "discord-versions")); }
+  catch (e) { $("versions").replaceChildren(el("div", { class: "hist-empty" }, "Could not read: " + e.message)); }
+}
+async function setVersion(v, on) {
+  if (!on && !confirm("Stop using cinder with " + v.label + "? It restarts without cinder.")) return;
+  toast(on ? "Installing cinder for " + v.label + "…" : "Removing cinder from " + v.label + "…");
+  try { renderVersions(await api("PUT", "discord-versions", { id: v.id, on })); toast(on ? "cinder is on for " + v.label + " ✓" : "cinder removed from " + v.label + " ✓"); }
+  catch (e) { toast("Failed: " + e.message, true); loadVersions(); }
+}
+async function loadReminders() {
+  try { renderReminders((await api("GET", "reminders")).reminders); }
+  catch (e) { $("rem-list").replaceChildren(el("div", { class: "hist-empty" }, "Could not read: " + e.message)); }
+}
+// Health: when each mod last did something, flagged mods, errors caught.
+function ago(t) {
+  if (!t) return "never";
+  const s = Date.now() / 1000 - t;
+  if (s < 90) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return new Date(t * 1000).toLocaleDateString();
+}
+async function loadHealth() {
+  let h;
+  try { h = await api("GET", "health"); } catch (e) { $("health-list").replaceChildren(el("div", { class: "hist-empty" }, "Could not read: " + e.message)); return; }
+  const flagged = h.mods.filter(m => m.flag);
+  let sum = h.days_used ? `${h.days_used} day(s) of use recorded` : "Nothing recorded yet: come back after using Discord for a while";
+  if (h.discord) sum += ` · Discord ${h.discord}`;
+  sum += flagged.length ? ` · ⚠️ ${flagged.length} mod(s) may have stopped working.` : " · Nothing looks wrong.";
+  $("health-sum").textContent = sum;
+  const rows = [...flagged, ...h.mods.filter(m => !m.flag)].map(m => {
+    const meta = el("div", { class: "hist-meta" }, el("b", {}, m.name), " · last action " + ago(m.last) + " · today " + m.today);
+    if (m.days_on) meta.append(` · active ${m.days_active} of ${m.days_on} day(s)`);
+    const item = el("div", { class: "hist-item" }, meta);
+    if (m.flag) {
+      meta.append(el("span", { class: "badge del" }, "⚠️ stopped?"));
+      item.append(el("div", { class: "hist-old" }, m.flag === "update"
+        ? "It did nothing since Discord's last update. Discord may have changed something cinder relies on: copy a report below and open an issue."
+        : "It usually does something every day you use Discord, and did nothing on the last days."));
+    }
+    return item;
+  });
+  for (const p of h.problems) {
+    rows.push(el("div", { class: "hist-item" }, el("div", { class: "hist-meta" }, el("b", {}, "Errors in " + p.place),
+      ` · ${p.errors} since cinder started` + (p.crashes ? ` (${p.crashes} crash(es))` : "") + " · last " + ago(p.last))));
+  }
+  if (!rows.length) rows.push(el("div", { class: "hist-empty" }, "No mod is on."));
+  $("health-list").replaceChildren(...rows);
+}
+$("health-refresh").addEventListener("click", loadHealth);
+$("copy-report").addEventListener("click", async () => {
+  let report;
+  try { report = (await api("GET", "report")).text; } catch (e) { toast("Failed: " + e.message, true); return; }
+  try { await navigator.clipboard.writeText(report); toast("Report copied ✓ Paste it in a GitHub issue."); }
+  catch (_) { $("log-box").open = true; $("log").textContent = report; toast("Select the text below and copy it", true); }
+});
+$("log-box").addEventListener("toggle", async () => {
+  if (!$("log-box").open) return;
+  try { const r = await api("GET", "log"); $("log").textContent = r.lines.join("\n") || "Nothing logged yet."; } catch (e) { $("log").textContent = "Could not read the log: " + e.message; }
+});
+$("open-folder").addEventListener("click", async () => {
+  try { await api("POST", "open-folder"); } catch (e) { toast("Failed: " + e.message, true); }
+});
+$("restart").addEventListener("click", async () => {
+  try { await api("POST", "restart-discord"); toast("Restarting Discord…"); } catch (e) { toast("Failed: " + e.message, true); }
+});
+// History: deleted and edited messages kept by cinder, searchable, by pages.
+let histNext = null;
+function histQuery() {
+  return "q=" + encodeURIComponent($("hist-q").value.trim()) + "&kind=" + $("hist-kind").value;
+}
+function histItem(m) {
+  const link = `https://discord.com/channels/${m.guild_id || "@me"}/${m.channel_id}/${m.id}`;
+  const meta = el("div", { class: "hist-meta" }, el("b", {}, m.author), " · " + m.place + " · " + new Date(m.time * 1000).toLocaleString() + " ",
+    el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "open"));
+  if (m.deleted) meta.append(el("span", { class: "badge del" }, "deleted"));
+  if (m.edited) meta.append(el("span", { class: "badge ed" }, "edited"));
+  const item = el("div", { class: "hist-item" }, meta, el("div", { class: "hist-text" + (m.deleted ? " del" : "") }, m.content || "(no text)"));
+  for (const old of m.previous) item.append(el("div", { class: "hist-old" }, "↳ " + old));
+  return item;
+}
+async function searchHistory(more) {
+  const query = histQuery() + (more && histNext ? "&before=" + histNext : "");
+  let data;
+  try { data = await api("GET", "history?" + query); } catch (e) { return; }
+  const box = $("hist");
+  if (!more) box.replaceChildren();
+  if (!more && !data.items.length) {
+    const filtered = $("hist-q").value.trim() || $("hist-kind").value !== "all";
+    box.append(el("div", { class: "hist-empty" }, filtered ? "Nothing found." : "Nothing kept yet."));
+  }
+  for (const m of data.items) box.append(histItem(m));
+  histNext = data.next;
+  $("hist-more").hidden = !data.more;
+}
+let histTimer;
+$("hist-q").addEventListener("input", () => { clearTimeout(histTimer); histTimer = setTimeout(() => searchHistory(false), 250); });
+$("hist-kind").addEventListener("change", () => searchHistory(false));
+$("hist-more").addEventListener("click", () => searchHistory(true));
+$("hist-export").addEventListener("click", async () => {
+  const format = $("hist-format").value;
+  try {
+    const res = await fetch("/__cinder/api/history/export?format=" + format + "&" + histQuery(), { headers: { "x-cinder-token": TOKEN } });
+    if (!res.ok) throw new Error(await res.text());
+    const name = (res.headers.get("content-disposition") || "").match(/filename="([^"]+)"/)?.[1] || "cinder-messages." + format;
+    const url = URL.createObjectURL(await res.blob());
+    const link = el("a", { href: url, download: name });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Exported ✓ The file holds messages: keep it private.");
+  } catch (e) { toast("Failed: " + e.message, true); }
+});
+// Changes made from the tray menu or with !cinder show up here too.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); loadReminders(); loadVersions(); } });
+load().then(() => { searchHistory(false); loadReminders(); loadHealth(); loadVersions(); });
+</script>
+</body>
+</html>
